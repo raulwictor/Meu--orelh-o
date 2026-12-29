@@ -1,0 +1,742 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07539a">
+<title>Orelhão Digital Oi</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:16px;background:#071d36;color:white;
+ font-family:Arial,sans-serif;display:flex;justify-content:center
+}
+main{width:min(100%,430px)}
+h1{text-align:center;font-size:21px;letter-spacing:1px}
+#run{
+ width:100%;padding:14px;border:0;border-radius:10px;
+ background:#20a45a;color:white;font-size:17px;
+ font-weight:bold;margin-bottom:10px
+}
+#settingsButton{
+ width:100%;padding:11px;border:1px solid #54718c;
+ border-radius:9px;background:#173b5c;color:white;
+ font-size:14px;font-weight:bold;margin-bottom:12px
+}
+#settingsPanel{
+ display:none;background:#102e4d;padding:12px;
+ border-radius:9px;margin-bottom:12px;font-size:13px
+}
+.settingRow{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:12px;margin:9px 0
+}
+#volume{width:100%;accent-color:#ffd400}
+#volumeValue{color:#ffe17a;font-weight:bold}
+.lineChoice{
+ background:#102e4d;padding:10px;border-radius:9px;
+ margin-bottom:12px;font-size:13px
+}
+.lineChoice select{
+ width:100%;padding:10px;margin-top:7px;border-radius:6px;
+ border:0;font-size:15px
+}
+.phone{
+ background:#07539a;border:5px solid #064078;
+ border-radius:46% 46% 25px 25px/70px 70px 25px 25px;
+ padding:18px 14px;box-shadow:0 15px 35px #0008
+}
+.canopy{
+ background:#ffd400;color:white;text-shadow:0 1px 2px #9b7900;
+ border-radius:100px 100px 10px 10px;text-align:center;
+ font-size:43px;font-weight:900;padding:17px;margin:-4px -4px 14px
+}
+.unit{
+ background:#171c22;border:2px solid #3b4249;border-radius:14px;
+ padding:12px;display:grid;grid-template-columns:85px 1fr;gap:10px
+}
+.left{display:flex;align-items:center;flex-direction:column}
+.handset{
+ width:57px;height:194px;border-radius:30px;
+ background:linear-gradient(90deg,#08090a,#41464a 48%,#08090a);
+ box-shadow:inset 2px 0 5px #777,2px 3px 8px #000;
+ position:relative;cursor:pointer;margin:4px 0;touch-action:manipulation
+}
+.handset:before,.handset:after{
+ content:"";position:absolute;left:-9px;width:75px;height:39px;
+ border-radius:22px;background:linear-gradient(#090a0b,#41464a,#090a0b)
+}
+.handset:before{top:0}
+.handset:after{bottom:0}
+.handset.off{transform:translateY(-8px) rotate(-4deg)}
+.cord{height:35px;border-left:4px dotted #aeb5ba;border-right:4px dotted #aeb5ba}
+.hint{font-size:10px;text-align:center;color:#d6dce2;line-height:1.4}
+.screen{
+ background:#a8c878;color:#172313;border:6px solid #3b4249;
+ border-radius:6px;padding:10px;font:13px monospace;
+ min-height:112px;box-shadow:inset 0 0 12px #526d3b;margin-bottom:10px
+}
+.top{display:flex;justify-content:space-between;margin-bottom:12px}
+.msg{font-weight:bold;min-height:18px}
+.digits{font-size:17px;overflow-wrap:anywhere;min-height:23px;margin-top:6px}
+.balance{font-size:12px;margin-top:8px}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.key{
+ height:46px;border:1px solid #59616a;border-radius:7px;
+ background:linear-gradient(#343c44,#15191d);color:white;
+ font-weight:bold;font-size:20px;box-shadow:0 3px #080a0c
+}
+.key small{display:block;font-size:8px;color:#cbd0d5}
+.key:active{transform:translateY(2px);box-shadow:0 1px #080a0c}
+#backspace{
+ width:100%;margin-top:10px;padding:11px;
+ border:1px solid #68727b;border-radius:7px;
+ background:#414b55;color:white;font-weight:bold;font-size:13px
+}
+#backspace:disabled{opacity:.4}
+.slot{
+ height:8px;width:120px;background:#050607;border-radius:5px;
+ margin:12px auto 8px;box-shadow:inset 0 2px 3px #000
+}
+.card{
+ display:block;margin:auto;background:linear-gradient(135deg,#ffe36a,#c99b12);
+ color:#332900;border:1px solid #fff5;border-radius:5px;
+ padding:10px 12px;font-weight:bold
+}
+.card:disabled{opacity:.4}
+.cardValue{
+ background:#e7e9eb;color:#17212b;border:1px solid #8b9299;
+ border-radius:5px;padding:7px 5px;font-size:11px;font-weight:bold;flex:1
+}
+#cardOptions{display:none;margin-top:8px;gap:6px}
+.logo{
+ margin-top:13px;padding:13px;background:#064078;
+ border-radius:8px;text-align:center;font-weight:bold
+}
+.logo b{color:#ffd400;font-size:24px;margin-right:8px}
+#status{
+ text-align:center;color:#ffe17a;font-size:12px;
+ min-height:18px;margin-top:10px
+}
+.help{text-align:center;color:#c4d2df;font-size:11px;line-height:1.45}
+@media(max-width:350px){
+ .unit{grid-template-columns:72px 1fr;padding:8px}
+ .handset{width:49px;height:180px}
+ .handset:before,.handset:after{width:65px}
+ .key{height:42px}
+}
+</style>
+</head>
+
+<body>
+<main>
+<h1>ORELHÃO DIGITAL OI</h1>
+
+<div class="lineChoice">
+ <label for="myLine">ESCOLHA A LINHA DESTE APARELHO:</label>
+ <select id="myLine">
+  <option value="87900000001">Raul — 87 90000-0001</option>
+  <option value="87900000002">Irmã — 87 90000-0002</option>
+ </select>
+</div>
+
+<button id="run">▶ RODAR CÓDIGO</button>
+
+<button id="settingsButton" type="button">⚙ CONFIGURAÇÕES DE SOM</button>
+
+<div id="settingsPanel">
+ <div class="settingRow">
+  <label for="soundEnabled">Ativar sons do telefone</label>
+  <input type="checkbox" id="soundEnabled" checked>
+ </div>
+
+ <div class="settingRow">
+  <label for="volume">Volume dos sons</label>
+  <span id="volumeValue">70%</span>
+ </div>
+
+ <input id="volume" type="range" min="0" max="100" value="70">
+ <p style="color:#c4d2df;font-size:11px">
+  Controla os sons das teclas, chamadas recebidas e espera.
+ </p>
+</div>
+
+<section class="phone">
+ <div class="canopy">oi</div>
+
+ <div class="unit">
+  <div class="left">
+   <div id="handset" class="handset" role="button"
+    tabindex="0" aria-label="Retirar ou colocar o fone"></div>
+   <div class="cord"></div>
+   <div class="hint" id="hookText">FONE NO GANCHO<br>Toque no fone</div>
+  </div>
+
+  <div>
+   <div class="screen">
+    <div class="top"><span>● OI</span><span>▮▮▮</span></div>
+    <div class="msg" id="message">FONE NO GANCHO</div>
+    <div class="digits" id="digits">INSIRA O CARTÃO</div>
+    <div class="balance" id="balance">CRÉDITOS: 00:00</div>
+   </div>
+
+   <div class="keys">
+    <button class="key" data-k="1">1</button>
+    <button class="key" data-k="2">2<small>ABC</small></button>
+    <button class="key" data-k="3">3<small>DEF</small></button>
+    <button class="key" data-k="4">4<small>GHI</small></button>
+    <button class="key" data-k="5">5<small>JKL</small></button>
+    <button class="key" data-k="6">6<small>MNO</small></button>
+    <button class="key" data-k="7">7<small>PQRS</small></button>
+    <button class="key" data-k="8">8<small>TUV</small></button>
+    <button class="key" data-k="9">9<small>WXYZ</small></button>
+    <button class="key" data-k="*">*</button>
+    <button class="key" data-k="0">0<small>+</small></button>
+    <button class="key" data-k="#">#</button>
+   </div>
+
+   <button id="backspace" type="button" disabled>
+    ⌫ APAGAR ÚLTIMO NÚMERO
+   </button>
+
+   <div class="slot"></div>
+
+   <button id="card" class="card" disabled>
+    ▰ INSERIR CARTÃO TELEFÔNICO
+   </button>
+
+   <div id="cardOptions">
+    <button class="cardValue" data-minutes="5">Cartão 5 min</button>
+    <button class="cardValue" data-minutes="15">Cartão 15 min</button>
+    <button class="cardValue" data-minutes="30">Cartão 30 min</button>
+   </div>
+  </div>
+ </div>
+
+ <div class="logo"><b>oi</b> VOCÊ SEMPRE CONECTADO</div>
+</section>
+
+<div id="status">Toque em RODAR CÓDIGO para iniciar.</div>
+
+<p class="help">
+ Retire o fone, insira um cartão, disque a linha do outro aparelho
+ e pressione #. Recoloque o fone para encerrar.
+</p>
+
+<audio id="remoteAudio" autoplay playsinline></audio>
+</main>
+
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+
+<script>
+let started=false;
+let offHook=false;
+let hasCard=false;
+let number="";
+let inCall=false;
+let outgoingCall=false;
+let remoteConnected=false;
+let creditSeconds=0;
+let timer=null;
+let peer=null;
+let activeCall=null;
+let incomingCall=null;
+let selectedMinutes=0;
+
+let audioContext=null;
+let soundEnabled=true;
+let soundVolume=0.7;
+let ringtoneTimer=null;
+let ringing=false;
+
+const el=id=>document.getElementById(id);
+
+const LINES={
+ "87900000001":"oi87900000001",
+ "87900000002":"oi87900000002"
+};
+
+const DTMF={
+ "1":[697,1209],"2":[697,1336],"3":[697,1477],
+ "4":[770,1209],"5":[770,1336],"6":[770,1477],
+ "7":[852,1209],"8":[852,1336],"9":[852,1477],
+ "*":[941,1209],"0":[941,1336],"#":[941,1477]
+};
+
+function prepareAudio(){
+ const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContextClass){
+  setStatus("Este navegador não suporta os sons do telefone.");
+  return;
+ }
+ if(!audioContext)audioContext=new AudioContextClass();
+ if(audioContext.state==="suspended"){
+  audioContext.resume().catch(console.error);
+ }
+}
+
+function playDtmf(key){
+ if(!soundEnabled||soundVolume<=0)return;
+ prepareAudio();
+ if(!audioContext)return;
+ const frequencies=DTMF[key];
+ if(!frequencies)return;
+
+ const now=audioContext.currentTime;
+ const gain=audioContext.createGain();
+ gain.gain.setValueAtTime(0,now);
+ gain.gain.linearRampToValueAtTime(soundVolume*0.22,now+0.015);
+ gain.gain.setValueAtTime(soundVolume*0.22,now+0.10);
+ gain.gain.linearRampToValueAtTime(0,now+0.14);
+ gain.connect(audioContext.destination);
+
+ frequencies.forEach(frequency=>{
+  const oscillator=audioContext.createOscillator();
+  oscillator.type="sine";
+  oscillator.frequency.value=frequency;
+  oscillator.connect(gain);
+  oscillator.start(now);
+  oscillator.stop(now+0.15);
+  oscillator.onended=()=>oscillator.disconnect();
+ });
+ setTimeout(()=>gain.disconnect(),250);
+}
+
+/* NOVO TOQUE DE QUEM RECEBE:
+   dois sons curtos, pausa e repetição. */
+function ringTone(){
+ if(!soundEnabled||soundVolume<=0||!audioContext)return;
+
+ const now=audioContext.currentTime;
+ const gain=audioContext.createGain();
+ gain.gain.setValueAtTime(0,now);
+ gain.connect(audioContext.destination);
+
+ const bursts=[
+  {start:0,end:0.34},
+  {start:0.48,end:0.82}
+ ];
+
+ bursts.forEach(b=>{
+  gain.gain.setValueAtTime(0,now+b.start);
+  gain.gain.linearRampToValueAtTime(
+   soundVolume*0.22,now+b.start+0.025
+  );
+  gain.gain.setValueAtTime(
+   soundVolume*0.22,now+b.end-0.04
+  );
+  gain.gain.linearRampToValueAtTime(0,now+b.end);
+ });
+
+ [440,480].forEach(frequency=>{
+  const oscillator=audioContext.createOscillator();
+  oscillator.type="sine";
+  oscillator.frequency.value=frequency;
+  oscillator.connect(gain);
+  oscillator.start(now);
+  oscillator.stop(now+0.9);
+  oscillator.onended=()=>oscillator.disconnect();
+ });
+
+ setTimeout(()=>gain.disconnect(),1100);
+}
+
+/* TOQUE ANTIGO:
+   agora usado por quem está ligando. */
+function ringbackTone(){
+ if(!soundEnabled||soundVolume<=0||!audioContext)return;
+
+ const now=audioContext.currentTime;
+ const gain=audioContext.createGain();
+ gain.gain.setValueAtTime(0,now);
+ gain.gain.linearRampToValueAtTime(soundVolume*0.16,now+0.04);
+ gain.gain.setValueAtTime(soundVolume*0.16,now+0.85);
+ gain.gain.linearRampToValueAtTime(0,now+1);
+ gain.connect(audioContext.destination);
+
+ [440,480].forEach(frequency=>{
+  const oscillator=audioContext.createOscillator();
+  oscillator.type="sine";
+  oscillator.frequency.value=frequency;
+  oscillator.connect(gain);
+  oscillator.start(now);
+  oscillator.stop(now+1.05);
+  oscillator.onended=()=>oscillator.disconnect();
+ });
+
+ setTimeout(()=>gain.disconnect(),1200);
+}
+
+function startRingtone(){
+ if(ringing||!soundEnabled||!audioContext)return;
+ ringing=true;
+ ringTone();
+ ringtoneTimer=setInterval(()=>{
+  if(ringing&&soundEnabled)ringTone();
+ },3000);
+}
+
+function startRingback(){
+ if(ringing||!soundEnabled||!audioContext)return;
+ ringing=true;
+ ringbackTone();
+ ringtoneTimer=setInterval(()=>{
+  if(ringing&&soundEnabled)ringbackTone();
+ },3000);
+}
+
+function stopRingtone(){
+ ringing=false;
+ if(ringtoneTimer){
+  clearInterval(ringtoneTimer);
+  ringtoneTimer=null;
+ }
+}
+
+function updateSoundSettings(){
+ soundEnabled=el("soundEnabled").checked;
+ soundVolume=Number(el("volume").value)/100;
+ el("volumeValue").textContent=el("volume").value+"%";
+
+ if(!soundEnabled||soundVolume===0){
+  stopRingtone();
+ }else{
+  prepareAudio();
+
+  if(incomingCall&&!offHook){
+   startRingtone();
+  }else if(outgoingCall&&!remoteConnected){
+   startRingback();
+  }
+ }
+}
+
+el("settingsButton").addEventListener("click",()=>{
+ const panel=el("settingsPanel");
+ panel.style.display=panel.style.display==="block"?"none":"block";
+});
+el("soundEnabled").addEventListener("change",updateSoundSettings);
+el("volume").addEventListener("input",updateSoundSettings);
+
+function draw(){
+ el("handset").classList.toggle("off",offHook);
+ el("hookText").innerHTML=offHook
+  ?"FONE FORA DO GANCHO<br>Toque para recolocar"
+  :"FONE NO GANCHO<br>Toque para retirar";
+
+ el("message").textContent=
+  !started?"AGUARDANDO INÍCIO":
+  outgoingCall&&!remoteConnected?"CHAMANDO LINHA":
+  !offHook?"FONE NO GANCHO":
+  incomingCall&&!inCall?"CHAMADA RECEBIDA":
+  !hasCard&&!inCall?"INSIRA O CARTÃO":
+  inCall?"EM CHAMADA":"DIGITE O NÚMERO";
+
+ el("digits").textContent=
+  number||(incomingCall&&!inCall?"CHAMADA RECEBIDA":
+  !hasCard?"INSIRA O CARTÃO":"AGUARDANDO NÚMERO");
+
+ let mins=String(Math.floor(creditSeconds/60)).padStart(2,"0");
+ let secs=String(creditSeconds%60).padStart(2,"0");
+ el("balance").textContent="CRÉDITOS: "+(hasCard?mins+":"+secs:"00:00");
+
+ el("card").disabled=!started||!offHook||hasCard||inCall;
+ el("cardOptions").style.display=
+  started&&offHook&&!hasCard&&!inCall?"flex":"none";
+ el("backspace").disabled=
+  !started||!offHook||!hasCard||inCall||number.length===0;
+}
+
+function setStatus(text){
+ el("status").textContent=text;
+}
+
+function startPeer(){
+ if(typeof Peer==="undefined"){
+  setStatus("Não foi possível carregar o sistema de chamadas. Verifique a internet.");
+  return;
+ }
+
+ const myNumber=el("myLine").value;
+ const myId=LINES[myNumber];
+ peer=new Peer(myId);
+
+ peer.on("open",()=>{
+  setStatus("Linha "+myNumber+" pronta. Retire o fone.");
+  el("myLine").disabled=true;
+  draw();
+ });
+
+ peer.on("call",call=>{
+  if(incomingCall||inCall){
+   call.close();
+   return;
+  }
+  incomingCall=call;
+  setStatus("Alguém está ligando! Retire o fone para atender.");
+
+  if(!offHook){
+   prepareAudio();
+   startRingtone();
+  }
+  draw();
+  if(offHook)answerIncoming();
+ });
+
+ peer.on("error",err=>{
+  console.error(err);
+  if(err.type==="unavailable-id"){
+   setStatus("Esta linha já está sendo usada em outro aparelho.");
+  }else{
+   setStatus("Erro na conexão: "+err.type);
+  }
+ });
+
+ peer.on("disconnected",()=>{
+  setStatus("Conexão perdida. Verifique a internet e recarregue a página.");
+ });
+}
+
+async function getMicrophone(){
+ try{
+  return await navigator.mediaDevices.getUserMedia({audio:true});
+ }catch(error){
+  setStatus("Não foi possível acessar o microfone. Verifique a permissão do navegador.");
+  throw error;
+ }
+}
+
+async function answerIncoming(){
+ if(!incomingCall||!offHook||inCall)return;
+ stopRingtone();
+
+ try{
+  const stream=await getMicrophone();
+  activeCall=incomingCall;
+  incomingCall=null;
+  outgoingCall=false;
+  remoteConnected=false;
+  activeCall.answer(stream);
+  inCall=true;
+  setStatus("Chamada atendida.");
+  watchCall(activeCall);
+  draw();
+ }catch(error){
+  if(incomingCall){
+   incomingCall.close();
+   incomingCall=null;
+  }
+  stopRingtone();
+  draw();
+ }
+}
+
+function watchCall(call){
+ call.on("stream",remoteStream=>{
+  remoteConnected=true;
+  stopRingtone();
+  draw();
+
+  const audio=el("remoteAudio");
+  audio.srcObject=remoteStream;
+  audio.play().catch(()=>{
+   setStatus("Toque na tela para liberar o áudio.");
+  });
+ });
+
+ call.on("close",()=>{
+  if(activeCall===call){
+   activeCall=null;
+   finishCall(false);
+  }
+ });
+
+ call.on("error",error=>{
+  console.error(error);
+  setStatus("Falha na chamada.");
+  finishCall(false);
+ });
+}
+
+async function beginCall(){
+ if(inCall)return;
+ const cleanNumber=number.replace(/\D/g,"");
+
+ if(cleanNumber.length!==11){
+  setStatus("Digite uma das duas linhas completas, com DDD.");
+  return;
+ }
+
+ const destination=LINES[cleanNumber];
+ if(!destination){
+  setStatus("Número não cadastrado. Só existem as duas linhas do projeto.");
+  return;
+ }
+ if(cleanNumber===el("myLine").value){
+  setStatus("Você não pode ligar para a própria linha.");
+  return;
+ }
+ if(!peer||!peer.open){
+  setStatus("Aguarde a conexão da linha.");
+  return;
+ }
+ if(!hasCard){
+  setStatus("Insira um cartão telefônico primeiro.");
+  return;
+ }
+
+ try{
+  const stream=await getMicrophone();
+  activeCall=peer.call(destination,stream);
+  if(!activeCall){
+   setStatus("Não foi possível iniciar a chamada.");
+   return;
+  }
+
+  inCall=true;
+  outgoingCall=true;
+  remoteConnected=false;
+
+  setStatus("CHAMANDO LINHA...");
+  startRingback();
+  watchCall(activeCall);
+  startCreditTimer();
+  draw();
+ }catch(error){
+  console.error(error);
+ }
+}
+
+function startCreditTimer(){
+ clearInterval(timer);
+ timer=setInterval(()=>{
+  if(!inCall||!hasCard)return;
+  creditSeconds=Math.max(0,creditSeconds-1);
+  draw();
+  if(creditSeconds===0){
+   setStatus("Créditos esgotados.");
+   finishCall(true);
+  }
+ },1000);
+}
+
+function finishCall(closeConnection){
+ stopRingtone();
+ clearInterval(timer);
+ timer=null;
+
+ if(closeConnection&&activeCall){
+  const oldCall=activeCall;
+  activeCall=null;
+  oldCall.close();
+ }
+ if(incomingCall){
+  incomingCall.close();
+  incomingCall=null;
+ }
+
+ inCall=false;
+ outgoingCall=false;
+ remoteConnected=false;
+ offHook=false;
+ hasCard=false;
+ number="";
+ creditSeconds=0;
+
+ const audio=el("remoteAudio");
+ audio.srcObject=null;
+ draw();
+
+ if(closeConnection){
+  setStatus("Fone no gancho. Chamada encerrada.");
+ }else{
+  setStatus("A chamada foi encerrada.");
+ }
+}
+
+function toggleHook(){
+ if(!started){
+  setStatus("Primeiro toque em RODAR CÓDIGO.");
+  return;
+ }
+ if(!offHook){
+  offHook=true;
+  stopRingtone();
+  draw();
+  if(incomingCall){
+   setStatus("Atendendo chamada...");
+   answerIncoming();
+  }else{
+   setStatus("Fone retirado. Insira o cartão telefônico.");
+  }
+ }else{
+  finishCall(true);
+ }
+}
+
+el("run").addEventListener("click",()=>{
+ if(started)return;
+ started=true;
+ prepareAudio();
+ el("run").textContent="✓ CÓDIGO EXECUTADO";
+ el("run").disabled=true;
+ setStatus("Conectando à linha virtual...");
+ draw();
+ startPeer();
+});
+
+el("handset").addEventListener("click",toggleHook);
+el("handset").addEventListener("keydown",e=>{
+ if(e.key==="Enter"||e.key===" "){
+  e.preventDefault();
+  toggleHook();
+ }
+});
+
+el("card").addEventListener("click",()=>{
+ if(!started||!offHook)return;
+ setStatus("Escolha um cartão telefônico.");
+});
+
+document.querySelectorAll("[data-minutes]").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  if(!started||!offHook||hasCard||inCall)return;
+  selectedMinutes=Number(btn.dataset.minutes);
+  creditSeconds=selectedMinutes*60;
+  hasCard=true;
+  setStatus("Cartão de "+selectedMinutes+" minutos inserido. Digite a linha.");
+  draw();
+ });
+});
+
+document.querySelectorAll("[data-k]").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  if(!started||!offHook||!hasCard||inCall)return;
+  const k=btn.dataset.k;
+  playDtmf(k);
+  if(k==="#"){
+   beginCall();
+   return;
+  }
+  if(number.length<11)number+=k;
+  setStatus("Número digitado. Pressione # para chamar.");
+  draw();
+ });
+});
+
+el("backspace").addEventListener("click",()=>{
+ if(!started||!offHook||!hasCard||inCall)return;
+ if(number.length>0){
+  number=number.slice(0,-1);
+  setStatus("Último algarismo apagado.");
+  draw();
+ }
+});
+
+updateSoundSettings();
+draw();
+</script>
+</body>
+</html>
